@@ -103,7 +103,7 @@
     return out;
   }
   async function speak(text, sid) {
-    { const url = await mp3For(speechText(text)); if (sid !== session) return; if (url && (await playMp3(url, sid)) !== 'err') return 'mp3'; }
+    { const url = await mp3For(speechText(text)); if (sid !== session) return; if (url) { const r = await playMp3(url, sid); if (r === 'blocked') { toast(A('Ovozni yoqish uchun ▶ tugmasini yana bir marta bosing.')); stopAll(); return 'mp3'; } if (r !== 'err') return 'mp3'; } }
     if (!synth) { toast(A('Bu brauzer ovozli o‘qishni qo‘llab-quvvatlamaydi. Chrome, Edge yoki Safari’dan foydalaning.')); return; }
     const { v, mode } = await pickVoice(LANG);
     if (!v) { if (!warned) { warned = true; toast(A('NOVOICE'), 11000); } await new Promise(r => setTimeout(r, Math.min(text.length * 60, 12000))); return; }
@@ -294,7 +294,18 @@
   const ttsReady = (window.fetch ? fetch(TTS.base + 'manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})) : Promise.resolve({}))
     .then(j => { TTS.set = new Set(j.files || []); });
   async function mp3For(text) { await ttsReady; const k = h32(text); return TTS.set.has(k) ? `${TTS.base}${k}.mp3` : null; }
-  function audioEl() { if (!TTS.el) { TTS.el = new Audio(); TTS.el.preload = 'auto'; } return TTS.el; }
+  function audioEl() { if (!TTS.el) { TTS.el = new Audio(); TTS.el.preload = 'auto'; TTS.el.setAttribute('playsinline', ''); } return TTS.el; }
+  // Telefon brauzerlari (ayniqsa iPhone Safari) ovozni faqat bosish paytida ruxsat beradi.
+  // Shuning uchun tugma bosilgan zahoti audio elementni qisqa jim MP3 bilan "ochib qo'yamiz".
+  const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA2AAVVVVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxcY6Ojo6Ojo6Ojo6Ojo6Oqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4///////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEIAAAAAAAAANgmVBi7QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+  function unlockAudio() {
+    const a = audioEl(); if (TTS.unlocked || (a.src && !a.paused)) return;
+    try {
+      if (!a.src || a.src === SILENT || a.ended) { a.src = SILENT; }
+      const p = a.play(); TTS.unlocked = true;
+      if (p && p.then) p.then(() => { if (a.src === SILENT) a.pause(); }).catch(e => { if (e && e.name === 'NotAllowedError') TTS.unlocked = false; });
+    } catch (e) { /* */ }
+  }
   function prefetch(url) { if (url && window.fetch) fetch(url).catch(() => {}); }
   // url ni ijro etadi; resume=true bo'lsa to'xtagan joyidan davom etadi. 'end' | 'stop' | 'err'
   function playMp3(url, sid, resume) {
@@ -305,10 +316,10 @@
       a.playbackRate = RATE; a.preservesPitch = true;
       a.onended = () => done('end'); a.onerror = () => done('err');
       const h = setInterval(() => { if (sid !== session) { a.pause(); done('stop'); } }, 100);
-      const p = a.play(); if (p && p.catch) p.catch(() => done('err'));
+      const p = a.play(); if (p && p.catch) p.catch(e => done(e && e.name === 'NotAllowedError' ? 'blocked' : (e && e.name === 'AbortError' ? 'stop' : 'err')));
     });
   }
-  function audioStop() { if (TTS.el) { TTS.el.pause(); } TTS.bi = -1; }
+  function audioStop() { if (TTS.el && TTS.el.src !== SILENT) { TTS.el.pause(); } TTS.bi = -1; }
   // Ovoz matnlarini yig'ish (GitHub Actions dagi generator uchun)
   window.YAF_TTS = {
     h32, normUz, tex2words, unknown: UNKNOWN,
@@ -365,6 +376,7 @@
       + `<span class="info"><b class="pos notranslate"></b><span class="hint">${A('Istalgan xatboshini bosing — o‘sha joydan o‘qiladi')}</span></span>`;
     bar.addEventListener('click', e => {
       const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return;
+      if (k !== 'stop') unlockAudio();
       if (k === 'toggle') (RD.state === 'playing' ? readerPause() : readLoop());
       else if (k === 'prev') readerJump(RD.bi - 1);
       else if (k === 'next') readerJump(RD.bi + 1);
@@ -406,9 +418,9 @@
     if (RD.bi >= RD.blocks.length) { RD.bi = 0; RD.ci = 0; }
     session++; synth?.cancel(); const sid = session;
     RD.state = 'playing'; updateBar();
-    const { v, mode } = await pickVoice(LANG);
-    await ttsReady;
-    if (!v && !warned && !TTS.set.size) { warned = true; toast(A('NOVOICE'), 11000); }
+    // brauzer ovozi faqat MP3 bo'lmaganda kerak: oldindan kutib o'tirilmaydi (aks holda telefonda ruxsat muddati o'tib ketadi)
+    let vp = null; const voice = () => vp || (vp = pickVoice(LANG));
+    if (!TTS.set.size) { const { v } = await voice(); if (sid !== session) return; if (!v && !warned) { warned = true; toast(A('NOVOICE'), 11000); } }
     while (RD.bi < RD.blocks.length) {
       if (sid !== session) return;
       const el = RD.blocks[RD.bi]; mark(el); updateBar();
@@ -420,9 +432,12 @@
           const nx = RD.blocks[RD.bi + 1]; if (nx) mp3For(speechText(textOf(nx))).then(prefetch);
           const r = await playMp3(url, sid, TTS.bi === RD.bi); TTS.bi = RD.bi;
           if (sid !== session) return;
+          if (r === 'blocked') { readerPause(); toast(A('Ovozni yoqish uchun ▶ tugmasini yana bir marta bosing.')); return; }
           if (r !== 'err') { RD.ci = 0; RD.bi++; TTS.bi = -1; continue; }
         }
       }
+      const { v, mode } = await voice(); if (sid !== session) return;
+      if (!v && !warned) { warned = true; toast(A('NOVOICE'), 11000); }
       let t = raw; if (LANG === 'uz' && mode === 'native') t = uzSpeech(t);
       const cs = chunks(t);
       for (; RD.ci < cs.length; RD.ci++) { if (sid !== session) return; await sayChunk(cs[RD.ci], v, mode, sid); }
@@ -444,6 +459,7 @@
   {
     document.addEventListener('click', e => {
       const b = e.target.closest(CFG.readButton); if (!b) return;
+      unlockAudio();
       if (!b.dataset.label) b.dataset.label = $('span', b)?.textContent || '';
       if (RD.btn !== b) { if (RD.state !== 'idle') readerStop(); RD.btn = b; }
       if (RD.state === 'playing') readerPause();
@@ -473,6 +489,7 @@
     });
     chip.addEventListener('click', () => {
       chip.hidden = true; if (target < 0) return;
+      unlockAudio();
       if (RD.state === 'idle') { stopAll(); RD.blocks = collectBlocks(); }
       RD.bi = target; RD.ci = 0; TTS.bi = -1; readLoop();
     });
@@ -502,7 +519,7 @@
     b.dataset.label = $('span', b)?.textContent || '';
     b.addEventListener('click', async () => {
       if (b.classList.contains('on')) { stopAll(); return; }
-      stopAll(); const sid = session;
+      unlockAudio(); stopAll(); const sid = session;
       const wrap = b.closest('.sim-wrap'), box = $('.sim-box', wrap), cap = $('.tour-cap', wrap), list = document.getElementById(b.dataset.tour);
       if (!box || !list) return;
       b.classList.add('on'); box.classList.add('touring'); const sp = $('span', b); if (sp) sp.textContent = A('To‘xtatish');
