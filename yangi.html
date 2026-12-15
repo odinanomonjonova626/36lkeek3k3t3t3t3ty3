@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Nomonjonova Odina Abdurahim qizi">
+<title>Yangi: simulyatorlar va SI vositalari — 7-sinf Fizika</title>
+<style>
+:root{--bg:#070d1f;--nav:#0d1630;--nav2:#16234a;--ink:#e8eeff;--soft:#9fb0d6;--acc:#38bdf8;--acc2:#34d399;--line:#24356a;
+--bg-primary:#0a1226;--bg-secondary:#0d1630;--border-color:#24356a;--text-main:#e8eeff;--text-secondary:#b9c6e6;--text-muted:#9fb0d6;
+--accent-cyan:#38bdf8;--accent-rose:#f43f5e;--accent-emerald:#34d399;--font-mono:ui-monospace,Menlo,Consolas,monospace;
+--radius-lg:18px;--radius-md:14px;--radius-sm:10px;--shadow-md:0 10px 30px #0006}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--acc)}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;background:var(--nav);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+#logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#0ea5e9);display:grid;place-items:center;font-size:1.4rem;text-decoration:none}
+#brand{flex:1;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.back{border:1px solid var(--line);background:var(--nav2);border-radius:10px;padding:7px 12px;font-size:.9rem;color:var(--ink);text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.2;margin:4px 0 8px}h1 em{font-style:normal;color:var(--acc2)}
+.lead{color:var(--soft);margin:0 0 18px;max-width:65ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.toc a{border:1px solid var(--line);background:var(--nav2);border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:650;font-size:.9rem}
+.blk{background:var(--nav);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 22px;scroll-margin-top:80px}
+.blk>h2{margin:0 0 10px;font-size:1.25rem;color:var(--acc2)}
+.blk h3{font-size:1.05rem;margin:18px 0 10px}
+.num{display:inline-block;min-width:28px;margin-right:6px;color:var(--acc);font-family:var(--font-mono)}
+.blk ul{padding-left:20px;margin:0}.blk li{margin:0 0 8px}.blk li b{color:var(--ink)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 16px}
+.st{background:var(--nav2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.st .bd{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--acc);margin-bottom:6px}
+.st p{margin:0;font-size:.92rem;color:var(--text-secondary)}
+.pr{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 12px}
+.prh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--nav2);border-bottom:1px solid var(--line);font-size:.9rem}
+.prt{margin:0;padding:12px;white-space:pre-wrap;word-break:break-word;font-family:var(--font-mono);font-size:.85rem;color:var(--text-secondary)}
+.cp,.btn{border:1px solid var(--line);background:var(--nav);border-radius:10px;padding:6px 12px;font-weight:700;font-size:.85rem;color:var(--acc)}
+.cp.ok{color:var(--acc2);border-color:var(--acc2)}
+.note{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--soft);font-size:.9rem;margin:12px 0 0}
+.sim-wrap{margin:0 0 26px}
+/* ==========================================================================
+   SIMULATORS.CSS - Physics Canvas Layouts, HUD Overlays, Telemetry & Controls
+   ========================================================================== */
+
+.sim-container {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.sim-container > * {
+  min-width: 0; /* <canvas> "replaced element" grid blowout'ining oldini oladi */
+}
+
+@media (max-width: 1024px) {
+  .sim-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sim-container {
+    padding: 14px;
+    gap: 16px;
+  }
+  .canvas-viewport-wrapper {
+    min-height: 260px;
+  }
+  .hud-pill {
+    font-size: 0.7rem;
+    padding: 3px 9px;
+  }
+  .energy-hud {
+    padding: 8px 10px;
+    font-size: 0.72rem;
+    gap: 10px;
+  }
+  .sim-controls {
+    padding: 14px;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sim-container {
+    padding: 10px;
+    border-radius: var(--radius-md);
+  }
+  .canvas-viewport-wrapper {
+    min-height: 200px;
+    border-radius: var(--radius-sm);
+  }
+  .sim-hud {
+    top: 8px;
+    left: 8px;
+    gap: 4px;
+  }
+  .hud-pill {
+    font-size: 0.62rem;
+    padding: 2px 7px;
+  }
+  .energy-hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px;
+  }
+  .sim-controls {
+    padding: 10px;
+    gap: 10px;
+  }
+  .phase-space-canvas {
+    height: 90px;
+  }
+}
+
+/* Canvas asbob paneli ataylab to'q saqlanadi ("ilmiy asbob ekrani" sifatida
+   och sahifa ichida); shu qamrovdagi HUD'lar asl to'q-fon ranglariga
+   qaytariladi, shunda sim-*.js'dagi barcha chizish ranglari o'zgarishsiz
+   qoladi. */
+.canvas-viewport-wrapper {
+  --text-main: #F8FAFC;
+  --accent-cyan: #38BDF8;
+  position: relative;
+  width: 100%;
+  min-height: 420px;
+  background: #060911;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* Simulation HUD Overlay */
+.sim-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-pill {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-pill-val {
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+/* Energy Bar HUD */
+.energy-hud {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  z-index: 10;
+}
+
+.energy-bar-wrap {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+}
+
+.bar-kinetic { background: var(--accent-cyan); height: 100%; transition: width 0.05s ease; }
+.bar-potential { background: var(--accent-rose); height: 100%; transition: width 0.05s ease; }
+
+/* Control Panel */
+.sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--bg-primary);
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.control-val {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+}
+
+.slider-input {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(17, 24, 43, 0.12);
+  outline: none;
+  transition: background 0.2s ease;
+}
+
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(28, 78, 158, 0.5);
+  transition: transform 0.1s ease;
+}
+
+.slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.control-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.sim-info-box {
+  background: rgba(28, 78, 158, 0.06);
+  border: 1px solid rgba(28, 78, 158, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Phase Space Mini View */
+.phase-space-canvas {
+  width: 100%;
+  height: 120px;
+  background: #04060A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+.slider-input{background:#24356a}
+.canvas-viewport-wrapper{min-height:0!important}
+.sim-canvas{height:auto!important;aspect-ratio:auto}
+@media (max-width:640px){.canvas-viewport-wrapper{flex-direction:column;align-items:stretch}
+.sim-hud{position:static;flex-direction:row;flex-wrap:wrap;padding:8px 8px 0}
+.energy-hud{position:static;margin:0 8px 8px}.energy-bar-wrap{flex:none;height:8px;width:100%;align-self:stretch}.energy-hud{align-items:center}}
+.vh{display:none}
+.tour-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.voice-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--acc);background:var(--nav2);border-radius:10px;padding:7px 12px;font-weight:700;color:var(--acc)}
+.voice-btn svg{width:18px;height:18px}.voice-btn.on{background:var(--acc);color:#04202e}
+.tour-cap{margin:8px 0 0;font-size:.92rem;color:var(--ink);min-height:0}.tour-cap:not(:empty){padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:10px}
+.formula{font-family:var(--font-mono);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px;color:var(--acc);line-height:1.8}
+.calc .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;font-size:.92rem}
+.calc input{width:72px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.calc .tot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.calc #calc-total{font-size:1.3rem;font-weight:800;color:var(--acc2)}
+.src{color:var(--soft);font-size:.85rem;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<header id="top">
+  <a id="logo" href="index.html" aria-label="Bosh sahifa">⚛️</a>
+  <a id="brand" href="index.html">7-sinf Fizika</a>
+  <a class="back" href="index.html">← Bosh sahifa</a>
+</header>
+<main>
+<h1>✨ <em>Yangi</em>: simulyatorlar va SI vositalari</h1>
+<p class="lead">Jonli fizik simulyatorlar, pullik SI vositalarining bepul muqobillari, tayyor prompt shablonlari va loyiha uchun baholash kalkulyatori.</p>
+<nav class="toc">
+  <a href="#sim">🧪 Jonli simulyatorlar</a><a href="#bepul">💡 Bepul vositalar</a><a href="#prompt">📝 Prompt shablonlari</a><a href="#baho">🧮 Ball kalkulyatori</a>
+</nav>
+
+<section class="blk" id="sim">
+<h2>🧪 Jonli simulyatorlar</h2>
+<p class="lead" style="margin-bottom:14px">Slayderlarni suring va natijani kuzating. «Ovozli namoyish» tugmasi parametrlarni o‘zi o‘zgartirib, nima bo‘layotganini tushuntiradi.</p>
+<div id="subtab-pendulum" class="sim-wrap">
+          <h3><span class="num sub">9.1</span><span data-i18n="pages.lecture1.tab6">So‘nuvchi mayatnik (RK4)</span></h3>
+          <div class="sim-container sim-box">
+            <div class="canvas-viewport-wrapper">
+              <canvas id="pendulum-canvas" class="sim-canvas"></canvas>
+
+              <div class="sim-hud">
+                <div class="hud-pill">Burchak θ: <span id="pendulum-deg" class="hud-pill-val">45,0°</span></div>
+                <div class="hud-pill">Tezlik ω: <span id="pendulum-omega" class="hud-pill-val">0,00 rad/s</span></div>
+                <div class="hud-pill">To‘liq energiya: <span id="pendulum-etot" class="hud-pill-val">0,00 J</span></div>
+              </div>
+
+              <div class="energy-hud">
+                <span style="color:#1C4E9E;">Ek (kinetik)</span>
+                <div class="energy-bar-wrap">
+                  <div id="pendulum-bar-ek" class="bar-kinetic" style="width: 50%;"></div>
+                  <div id="pendulum-bar-ep" class="bar-potential" style="width: 50%;"></div>
+                </div>
+                <span style="color:#E11D48;">Ep (potensial)</span>
+              </div>
+            </div>
+
+            <div class="sim-controls">
+              <h3 style="font-size:1.15rem; margin-bottom:6px;">Parametrlarni boshqarish (RK4)</h3>
+
+              <div class="control-group">
+                <label for="slider-pendulum-l" class="control-label">Ip uzunligi L: <span id="val-pendulum-l" class="control-val">2,0 m</span></label>
+                <input type="range" id="slider-pendulum-l" data-k="L" class="slider-input" min="0.5" max="4.0" step="0.1" value="2.0">
+              </div>
+
+              <div class="control-group">
+                <label for="slider-pendulum-gamma" class="control-label">So‘nish koeffitsiyenti γ: <span id="val-pendulum-gamma" class="control-val">0,15</span></label>
+                <input type="range" id="slider-pendulum-gamma" data-k="gamma" class="slider-input" min="0.0" max="0.8" step="0.02" value="0.15">
+              </div>
+
+              <div class="control-group">
+                <label for="slider-pendulum-g" class="control-label">Erkin tushish tezlanishi g: <span id="val-pendulum-g" class="control-val">9,81 m/s²</span></label>
+                <input type="range" id="slider-pendulum-g" data-k="g" class="slider-input" min="1.6" max="25.0" step="0.1" value="9.81">
+              </div>
+
+              <h4 style="font-size:0.9rem; margin-top:8px;">Faza fazosi attraktori (θ va ω):</h4>
+              <canvas id="pendulum-phase-canvas" class="phase-space-canvas"></canvas>
+
+              <div class="control-actions">
+                <button id="btn-pendulum-reset" class="btn btn-secondary btn-sm" style="flex:1;">Qayta boshlash</button>
+              </div>
+            </div>
+          </div>
+          <div class="tour-bar">
+            <button class="voice-btn" type="button" data-tour="tour-pendulum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Ovozli namoyish</span></button>
+            <span class="muted" style="font-size:.82rem; color: var(--text-muted);">Model o‘zi parametrlarni o‘zgartirib natijani tushuntiradi; so‘ng boshqaruv sizga o‘tadi.</span>
+          </div>
+          <div class="tour-cap" aria-live="polite"></div>
+          <ol class="vh tour-steps" id="tour-pendulum">
+            <li data-set='{"L":2.0,"gamma":0.15,"g":9.81}'>Bu model so‘nuvchi matematik mayatnikni RK4 integratori bilan hisoblaydi. Boshlang‘ich holatda ip uzunligi ikki metr, so‘nish koeffitsiyenti past, erkin tushish tezlanishi Yerdagidek.</li>
+            <li data-set='{"gamma":0.6}'>Endi so‘nish koeffitsiyentini oshiramiz. Tebranish amplitudasi tezroq so‘nadi, chunki energiya ishqalanish tufayli tezroq yo‘qoladi.</li>
+            <li data-set='{"gamma":0.05,"L":4.0}'>So‘nishni kamaytirib, ip uzunligini to‘rt metrga yetkazamiz. Davr formulasi bo‘yicha davr ortadi — tebranish sekinlashadi, deyarli so‘nmaydi.</li>
+            <li data-set='{"g":1.62}'>Erkin tushish tezlanishini Oy sharoitiga, bir butun oltmish ikki yuzdan metr sekundkvadratga o‘zgartiramiz. Davr yanada ortadi — mayatnik juda sekin tebranadi.</li>
+            <li data-set='{"L":2.0,"gamma":0.15,"g":9.81}'>Parametrlarni boshlang‘ich holatga qaytaramiz.</li>
+          </ol>
+        </div>
+
+        <!-- Subtab 2: Lorentz 3D -->
+        <div id="subtab-lorentz" class="sim-wrap">
+          <h3><span class="num sub">9.2</span><span data-i18n="pages.lecture1.tab7">Lorens kuchi (3D, Boris usuli)</span></h3>
+          <div class="sim-container sim-box">
+            <div class="canvas-viewport-wrapper">
+              <canvas id="lorentz-canvas" class="sim-canvas"></canvas>
+              <div class="sim-hud">
+                <div class="hud-pill"><span>Larmor radiusi R<sub style="font-size:0.7em;">L</sub>:</span> <span id="lorentz-radius" class="hud-pill-val">2,00 m</span></div>
+                <div class="hud-pill"><span>Siklotron chastotasi ω<sub style="font-size:0.7em;">c</sub>:</span> <span id="lorentz-omega" class="hud-pill-val">1,50 rad/s</span></div>
+              </div>
+            </div>
+
+            <div class="sim-controls">
+              <h3 style="font-size:1.15rem; margin-bottom:6px;">Magnit maydoni (3D, Boris usuli)</h3>
+              <div class="sim-info-box">
+                Sichqoncha yoki barmoq bilan sudrab 3D koordinatalarni fazoda 360° aylantirishingiz mumkin!
+              </div>
+
+              <div class="control-group">
+                <label for="slider-lorentz-b" class="control-label"><span>Maydon induksiyasi B<sub style="font-size:0.7em;">z</sub>:</span> <span id="val-lorentz-b" class="control-val">1,5 Tl</span></label>
+                <input type="range" id="slider-lorentz-b" data-k="B" class="slider-input" min="0.2" max="4.0" step="0.1" value="1.5">
+              </div>
+
+              <div class="control-group">
+                <label for="slider-lorentz-vperp" class="control-label"><span>Ko‘ndalang tezlik v<sub style="font-size:0.7em;">⊥</sub>:</span> <span id="val-lorentz-vperp" class="control-val">3,0 m/s</span></label>
+                <input type="range" id="slider-lorentz-vperp" data-k="vperp" class="slider-input" min="0.5" max="6.0" step="0.1" value="3.0">
+              </div>
+
+              <div class="control-group">
+                <label for="slider-lorentz-vpar" class="control-label"><span>Bo‘ylama tezlik v<sub style="font-size:0.7em;">∥</sub>:</span> <span id="val-lorentz-vpar" class="control-val">1,2 m/s</span></label>
+                <input type="range" id="slider-lorentz-vpar" data-k="vpar" class="slider-input" min="0.0" max="4.0" step="0.1" value="1.2">
+              </div>
+
+              <div class="control-actions">
+                <button id="btn-lorentz-reset" class="btn btn-secondary btn-sm" style="flex:1;">Trayektoriyani tozalash</button>
+              </div>
+            </div>
+          </div>
+          <div class="tour-bar">
+            <button class="voice-btn" type="button" data-tour="tour-lorentz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Ovozli namoyish</span></button>
+            <span class="muted" style="font-size:.82rem; color: var(--text-muted);">Model o‘zi parametrlarni o‘zgartirib natijani tushuntiradi; so‘ng boshqaruv sizga o‘tadi.</span>
+          </div>
+          <div class="tour-cap" aria-live="polite"></div>
+          <ol class="vh tour-steps" id="tour-lorentz">
+            <li data-set='{"B":1.5,"vperp":3.0,"vpar":1.2}'>Bu model bir jinsli magnit maydonidagi zaryadlangan zarrachaning spiral harakatini Boris usuli bilan hisoblaydi.</li>
+            <li data-set='{"B":3.5}'>Maydon induksiyasini oshiramiz. Larmor radiusi kichrayadi, spiral torayadi, siklotron chastotasi esa ortadi.</li>
+            <li data-set='{"vperp":5.5,"B":1.0}'>Endi ko‘ndalang tezlikni oshirib, maydonni kamaytiramiz — spiral radiusi kattalashadi.</li>
+            <li data-set='{"vpar":3.5}'>Bo‘ylama tezlikni oshirsak, spiral cho‘zilib, zarracha maydon chizig‘i bo‘ylab tezroq siljiydi.</li>
+            <li data-set='{"B":1.5,"vperp":3.0,"vpar":1.2}'>Parametrlarni boshlang‘ich holatga qaytaramiz.</li>
+          </ol>
+        </div>
+
+        <!-- Subtab 3: Doppler -->
+        <div id="subtab-doppler" class="sim-wrap">
+          <h3><span class="num sub">9.3</span><span data-i18n="pages.lecture1.tab8">Doppler effekti va Max konusi</span></h3>
+          <div class="sim-container sim-box">
+            <div class="canvas-viewport-wrapper">
+              <canvas id="doppler-canvas" class="sim-canvas"></canvas>
+            </div>
+
+            <div class="sim-controls">
+              <h3 style="font-size:1.15rem; margin-bottom:6px;">Doppler effekti va Max konusi</h3>
+              <div class="control-group">
+                <label for="slider-doppler-mach" class="control-label">Max soni M (v/c): <span id="val-doppler-mach" class="control-val">0,70</span></label>
+                <input type="range" id="slider-doppler-mach" data-k="M" class="slider-input" min="0.0" max="1.5" step="0.05" value="0.7">
+              </div>
+              <div class="sim-info-box">
+                M &lt; 1: tovushdan sekin harakat — to‘lqin frontlari manba oldida siqiladi.<br>
+                M &gt; 1: tovushdan tez harakat va Max zarba konusi (qizil).
+              </div>
+            </div>
+          </div>
+          <div class="tour-bar">
+            <button class="voice-btn" type="button" data-tour="tour-doppler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Ovozli namoyish</span></button>
+            <span class="muted" style="font-size:.82rem; color: var(--text-muted);">Model o‘zi parametrlarni o‘zgartirib natijani tushuntiradi; so‘ng boshqaruv sizga o‘tadi.</span>
+          </div>
+          <div class="tour-cap" aria-live="polite"></div>
+          <ol class="vh tour-steps" id="tour-doppler">
+            <li data-set='{"M":0.7}'>Bu model tovush manbasining harakatidagi Doppler effekti va Max konusini ko‘rsatadi. Hozir Max soni nol butun yettidan — manba tovushdan sekinroq harakatlanmoqda.</li>
+            <li data-set='{"M":0.95}'>Max sonini birga yaqinlashtiramiz. To‘lqin frontlari manba oldida deyarli ustma-ust tushadi.</li>
+            <li data-set='{"M":1.3}'>Endi Max sonidan oshib ketamiz. Manba tovushdan tezroq harakatlanadi va orqasida Max zarba konusi hosil bo‘ladi.</li>
+            <li data-set='{"M":0.7}'>Parametrni boshlang‘ich holatga qaytaramiz.</li>
+          </ol>
+        </div>
+
+        <!-- Subtab 4: Optics -->
+        <div id="subtab-optics" class="sim-wrap">
+          <h3><span class="num sub">9.4</span><span data-i18n="pages.lecture1.tab9">Yung interferensiyasi</span></h3>
+          <div class="sim-container sim-box">
+            <div class="canvas-viewport-wrapper">
+              <canvas id="optics-canvas" class="sim-canvas"></canvas>
+            </div>
+
+            <div class="sim-controls">
+              <h3 style="font-size:1.15rem; margin-bottom:6px;" data-i18n="home.simulators.sim_tab4">Yung interferensiyasi</h3>
+              <div class="control-group">
+                <label for="slider-optics-wl" class="control-label">To‘lqin uzunligi λ: <span id="val-optics-wl" class="control-val">532 nm (yashil)</span></label>
+                <input type="range" id="slider-optics-wl" data-k="wl" class="slider-input" min="380" max="750" step="5" value="532">
+              </div>
+
+              <div class="control-group">
+                <label for="slider-optics-d" class="control-label">Tirqishlar orasidagi masofa d: <span id="val-optics-d" class="control-val">0,25 mm</span></label>
+                <input type="range" id="slider-optics-d" data-k="d" class="slider-input" min="0.1" max="0.8" step="0.02" value="0.25">
+              </div>
+            </div>
+          </div>
+          <div class="tour-bar">
+            <button class="voice-btn" type="button" data-tour="tour-optics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Ovozli namoyish</span></button>
+            <span class="muted" style="font-size:.82rem; color: var(--text-muted);">Model o‘zi parametrlarni o‘zgartirib natijani tushuntiradi; so‘ng boshqaruv sizga o‘tadi.</span>
+          </div>
+          <div class="tour-cap" aria-live="polite"></div>
+          <ol class="vh tour-steps" id="tour-optics">
+            <li data-set='{"wl":532,"d":0.25}'>Bu model Yung ikki tirqishli interferensiya tajribasini ko‘rsatadi. Hozir to‘lqin uzunligi besh yuz o‘ttiz ikki nanometr — yashil lazer, tirqishlar orasidagi masofa nol butun yigirma beshdan millimetr.</li>
+            <li data-set='{"wl":700}'>To‘lqin uzunligini yetti yuz nanometrga, ya’ni qizil nurga o‘zgartiramiz. Interferensiya chiziqlari orasidagi masofa kattalashadi, chunki u to‘lqin uzunligiga to‘g‘ri proporsional.</li>
+            <li data-set='{"d":0.6}'>Endi tirqishlar orasidagi masofani oshiramiz. Chiziqlar bir-biriga yaqinlashadi.</li>
+            <li data-set='{"wl":532,"d":0.25}'>Parametrlarni boshlang‘ich holatga qaytaramiz.</li>
+          </ol>
+        </div>
+
+    
+</section>
+
+<section class="blk" id="bepul">
+<h2>💡 Pullik vositalarning bepul muqobillari</h2>
+<p style="margin:0 0 10px">Ayrim SI vositalari pullik, limitli yoki O‘zbekistonda cheklangan bo‘lishi mumkin. Topshiriqlarni quyidagi bepul vositalar bilan ham bajarish mumkin:</p>
+<ul>
+<li><b>Midjourney</b> o‘rniga: Microsoft Designer (Bing Image Creator), Gemini yoki ChatGPT bepul tarifidagi tasvir generatsiyasi, Stable Diffusion; aniq ilmiy chizmalar uchun Inkscape, diagrams.net, GeoGebra.</li>
+<li><b>Runway</b> o‘rniga: simulyatsiyani OBS Studio bilan ekrandan yozib olish, Manim (Python) yoki Blender bilan animatsiya, Shotcut/Kdenlive bilan montaj.</li>
+<li><b>Sora</b> o‘rniga: Manim, Blender yoki simulyatsiyani OBS Studio bilan yozib olish — fizik jihatdan aniq video beradi.</li>
+<li><b>Pika</b> o‘rniga: Manim, Blender, OBS Studio.</li>
+<li><b>ElevenLabs</b> o‘rniga: brauzerdagi Web Speech API, Microsoft Edge «Ovoz chiqarib o‘qish» funksiyasidagi o‘zbekcha ovozlar, Audacity bilan o‘z ovozingizni yozish.</li>
+</ul>
+<div class="note">To‘liq ro‘yxat: <a href="https://ilimziyo.uz/si-vositalari.html#bepul" target="_blank" rel="noopener">SI vositalari sahifasi</a>. O‘quvchilar bilan o‘qituvchi nazoratida ishlang va SI javoblarini doim tekshiring.</div>
+</section>
+
+<section class="blk" id="prompt">
+<h2>📝 Prompt shablonlari</h2>
+<h3>Gemini / ChatGPT: 4 bosqichli dars ssenariysi</h3>
+<p style="margin:0 0 12px">SI modeliga oddiy «dars rejasi tuz» deb emas, 4 ta aniq pedagogik modul asosida so‘rov beriladi:</p>
+<div class="g2">
+<div class="st"><span class="bd">1. Hook (qiziqish uyg‘otuvchi savol)</span><p>«Qutb yog‘dusi nega faqat qutblarda paydo bo‘ladi?» — hayotiy fizik paradoks.</p></div>
+<div class="st"><span class="bd">2. Asosiy fizika (tenglama)</span><p>F = q(E + v × B) — Lorens kuchi va harakat tenglamalari.</p></div>
+<div class="st"><span class="bd">3. Tipik xatolar</span><p>«Magnit maydoni zaryad ustida ish bajaradimi?» — yo‘q: F ⊥ v, shuning uchun A = 0.</p></div>
+<div class="st"><span class="bd">4. Simulyatsiya uchun texnik vazifa</span><p>Canvas o‘lchamlari, parametr slayderlari (B, v⊥, v∥) va ko‘rsatkichlar.</p></div>
+</div>
+<div class="pr"><div class="prh"><b>Gemini / ChatGPT: dars ssenariysi</b><button class="cp" type="button">Nusxalash</button></div><pre class="prt">Sen Oliy ta’lim fizika professori va metodistisan. Magnit maydonida Lorents kuchi va zarrachaning spiral harakati mavzusi bo‘yicha 4 bosqichli dars ssenariysini ishlab chiq:
+1) Hook (Qutb yog‘dusi paradoksi),
+2) Fundamental differensial tenglamalar,
+3) Talabalar yo‘l qo‘yadigan 3 ta tipik xato,
+4) Web simulyatsiya yaratish uchun texnik arxitektura talablari.</pre></div>
+<h3>Midjourney va Runway: rasm va video</h3>
+<div class="pr"><div class="prh"><b>Midjourney: optika laboratoriyasi</b><button class="cp" type="button">Nusxalash</button></div><pre class="prt">/imagine prompt: Modern university optics laboratory bench, green laser beam 532nm passing through precision double slit apparatus, interference pattern glowing on screen, cinematic lighting, 8k resolution, photorealistic, scientific equipment --ar 16:9 --v 6.0</pre></div>
+<div class="pr"><div class="prh"><b>Runway: zarracha trayektoriyasi</b><button class="cp" type="button">Nusxalash</button></div><pre class="prt">3D glowing neon electron spiraling smoothly along magnetic field lines inside a tokamak fusion reactor, high frame rate, scientific visualization, accurate helical pitch</pre></div>
+</section>
+
+<section class="blk calc" id="baho">
+<h2>🧮 Loyiha uchun ball kalkulyatori</h2>
+<p style="margin:0 0 10px">Yakuniy loyiha 5 mezon bo‘yicha baholanadi:</p>
+<div class="formula">Ball = 0,30·K<sub>ilmiy</sub> + 0,25·K<sub>matematik</sub> + 0,20·K<sub>UI/UX</sub> + 0,15·K<sub>AI</sub> + 0,10·K<sub>portfolio</sub></div>
+<div class="g2">
+<div class="st"><span class="bd">📋 Loyiha pasporti</span>
+<ul style="margin-top:6px;font-size:.9rem;color:var(--text-secondary)">
+<li><b>Mavzu nomi:</b> fizik jarayonning aniq tavsifi.</li>
+<li><b>Matematik apparat:</b> tenglamalar va boshlang‘ich shartlar.</li>
+<li><b>SI promptlar jurnali:</b> Claude, Gemini, Midjourney’ga berilgan so‘rovlar.</li>
+<li><b>JavaScript kodi:</b> fizik hisob va Canvas chizish.</li>
+<li><b>Ochiq havola:</b> GitHub Pages’da e’lon qilingan ishchi sahifa.</li>
+</ul></div>
+<div class="st">
+<div class="row"><span>1. Ilmiy aniqlik (30 ball)</span><input type="number" id="calc-k1" min="0" max="30" value="28"></div>
+<div class="row"><span>2. Matematik model (25 ball)</span><input type="number" id="calc-k2" min="0" max="25" value="24"></div>
+<div class="row"><span>3. UI/UX va Canvas (20 ball)</span><input type="number" id="calc-k3" min="0" max="20" value="19"></div>
+<div class="row"><span>4. SI prompt madaniyati (15 ball)</span><input type="number" id="calc-k4" min="0" max="15" value="14"></div>
+<div class="row"><span>5. GitHub portfolio (10 ball)</span><input type="number" id="calc-k5" min="0" max="10" value="10"></div>
+<div class="tot"><b>Yakuniy ball:</b><span id="calc-total">95 / 100</span></div>
+</div></div>
+</section>
+
+<p class="src">Manba: D.J. Meliqo‘ziyev, ILIMZIYO — «Fizika va astronomiya o‘qitishda axborot texnologiyalarini qo‘llash», <a href="https://ilimziyo.uz/lecture1.html" target="_blank" rel="noopener">1-ma’ruza</a>. Litsenziya: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.uz" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Moslashtirilgan.</p>
+</main>
+<script>/**
+ * PHYSICS-ENGINE.JS - High Precision Computational Physics Library
+ * Includes: Vec2, Vec3, RK4 Integrator, Symplectic Euler-Cromer, Boris Pusher & Substepping
+ */
+
+class Vec2 {
+  constructor(x = 0, y = 0) {
+    this.x = x;
+    this.y = y;
+  }
+  set(x, y) { this.x = x; this.y = y; return this; }
+  clone() { return new Vec2(this.x, this.y); }
+  add(v) { this.x += v.x; this.y += v.y; return this; }
+  sub(v) { this.x -= v.x; this.y -= v.y; return this; }
+  scale(s) { this.x *= s; this.y *= s; return this; }
+  magSq() { return this.x * this.x + this.y * this.y; }
+  mag() { return Math.sqrt(this.magSq()); }
+  normalize() {
+    const m = this.mag();
+    if (m > 1e-8) { this.x /= m; this.y /= m; }
+    return this;
+  }
+  dot(v) { return this.x * v.x + this.y * v.y; }
+  cross(v) { return this.x * v.y - this.y * v.x; }
+  static add(a, b) { return new Vec2(a.x + b.x, a.y + b.y); }
+  static sub(a, b) { return new Vec2(a.x - b.x, a.y - b.y); }
+  static scale(v, s) { return new Vec2(v.x * s, v.y * s); }
+}
+
+class Vec3 {
+  constructor(x = 0, y = 0, z = 0) {
+    this.x = x;
+    this.y = y;
+    this.z = z;
+  }
+  set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+  clone() { return new Vec3(this.x, this.y, this.z); }
+  add(v) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
+  sub(v) { this.x -= v.x; this.y -= v.y; this.z -= v.z; return this; }
+  scale(s) { this.x *= s; this.y *= s; this.z *= s; return this; }
+  magSq() { return this.x * this.x + this.y * this.y + this.z * this.z; }
+  mag() { return Math.sqrt(this.magSq()); }
+  normalize() {
+    const m = this.mag();
+    if (m > 1e-8) { this.x /= m; this.y /= m; this.z /= m; }
+    return this;
+  }
+  dot(v) { return this.x * v.x + this.y * v.y + this.z * v.z; }
+  cross(v) {
+    return new Vec3(
+      this.y * v.z - this.z * v.y,
+      this.z * v.x - this.x * v.z,
+      this.x * v.y - this.y * v.x
+    );
+  }
+  static add(a, b) { return new Vec3(a.x + b.x, a.y + b.y, a.z + b.z); }
+  static sub(a, b) { return new Vec3(a.x - b.x, a.y - b.y, a.z - b.z); }
+  static scale(v, s) { return new Vec3(v.x * s, v.y * s, v.z * s); }
+  static cross(a, b) {
+    return new Vec3(
+      a.y * b.z - a.z * b.y,
+      a.z * b.x - a.x * b.z,
+      a.x * b.y - a.y * b.x
+    );
+  }
+}
+
+/**
+ * 4th Order Runge-Kutta (RK4) Vectorized Integrator
+ * @param {Array<number>} y Current state vector
+ * @param {number} t Current time
+ * @param {number} dt Time step
+ * @param {Function} f Derivative function: (t, y) => dydt array
+ * @returns {Array<number>} Next state vector
+ */
+function rk4Step(y, t, dt, f) {
+  const n = y.length;
+  const k1 = f(t, y);
+  
+  const y2 = new Array(n);
+  for (let i = 0; i < n; i++) y2[i] = y[i] + 0.5 * dt * k1[i];
+  const k2 = f(t + 0.5 * dt, y2);
+  
+  const y3 = new Array(n);
+  for (let i = 0; i < n; i++) y3[i] = y[i] + 0.5 * dt * k2[i];
+  const k3 = f(t + 0.5 * dt, y3);
+  
+  const y4 = new Array(n);
+  for (let i = 0; i < n; i++) y4[i] = y[i] + dt * k3[i];
+  const k4 = f(t + dt, y4);
+  
+  const yNext = new Array(n);
+  for (let i = 0; i < n; i++) {
+    yNext[i] = y[i] + (dt / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
+  }
+  return yNext;
+}
+
+/**
+ * Symplectic Euler-Cromer Step for 2nd order ODEs
+ * v_{n+1} = v_n + a(x_n, v_n) * dt
+ * x_{n+1} = x_n + v_{n+1} * dt
+ */
+function eulerCromerStep(x, v, dt, accelFunc) {
+  const a = accelFunc(x, v);
+  const vNext = v + a * dt;
+  const xNext = x + vNext * dt;
+  return { x: xNext, v: vNext };
+}
+
+/**
+ * Boris Particle Pusher for Electromagnetic Plasma & Lorentz Force
+ * Preserves exact cyclotron energy in arbitrary magnetic fields
+ */
+function borisPusher(pos, vel, q, m, E, B, dt) {
+  const qPrime = 0.5 * dt * (q / m);
+  
+  // 1. Half electric acceleration: v_minus = v + (q*E/m)*(dt/2)
+  const vMinus = Vec3.add(vel, Vec3.scale(E, qPrime));
+  
+  // 2. Magnetic rotation vector t = (q*B/m)*(dt/2)
+  const t = Vec3.scale(B, qPrime);
+  const tMagSq = t.magSq();
+  // s = 2*t / (1 + |t|^2)
+  const s = Vec3.scale(t, 2.0 / (1.0 + tMagSq));
+  
+  // v_prime = v_minus + v_minus x t
+  const vPrime = Vec3.add(vMinus, Vec3.cross(vMinus, t));
+  // v_plus = v_minus + v_prime x s
+  const vPlus = Vec3.add(vMinus, Vec3.cross(vPrime, s));
+  
+  // 3. Second half electric acceleration: v_next = v_plus + (q*E/m)*(dt/2)
+  const vNext = Vec3.add(vPlus, Vec3.scale(E, qPrime));
+  
+  // 4. Update position: x_next = x + v_next * dt
+  const posNext = Vec3.add(pos, Vec3.scale(vNext, dt));
+  
+  return { pos: posNext, vel: vNext };
+}
+
+/**
+ * Substep Execution Helper to eliminate time discretization errors
+ */
+function runSubsteps(stepCallback, dtTotal, numSubsteps = 8) {
+  const dt = dtTotal / numSubsteps;
+  for (let i = 0; i < numSubsteps; i++) {
+    stepCallback(dt);
+  }
+}
+
+// Utility: Wavelength to RGB approximation
+function wavelengthToRGB(wavelength) {
+  let r, g, b, alpha;
+  const wl = wavelength;
+  if (wl >= 380 && wl < 440) {
+    r = -(wl - 440) / (440 - 380);
+    g = 0.0;
+    b = 1.0;
+  } else if (wl >= 440 && wl < 490) {
+    r = 0.0;
+    g = (wl - 440) / (490 - 440);
+    b = 1.0;
+  } else if (wl >= 490 && wl < 510) {
+    r = 0.0;
+    g = 1.0;
+    b = -(wl - 510) / (510 - 490);
+  } else if (wl >= 510 && wl < 580) {
+    r = (wl - 510) / (580 - 510);
+    g = 1.0;
+    b = 0.0;
+  } else if (wl >= 580 && wl < 645) {
+    r = 1.0;
+    g = -(wl - 645) / (645 - 580);
+    b = 0.0;
+  } else if (wl >= 645 && wl <= 750) {
+    r = 1.0;
+    g = 0.0;
+    b = 0.0;
+  } else {
+    r = 0.0; g = 0.0; b = 0.0;
+  }
+
+  // Intensity falloff near limits
+  if (wl >= 380 && wl < 420) {
+    alpha = 0.3 + 0.7 * (wl - 380) / (420 - 380);
+  } else if (wl >= 420 && wl <= 700) {
+    alpha = 1.0;
+  } else if (wl > 700 && wl <= 750) {
+    alpha = 0.3 + 0.7 * (750 - wl) / (750 - 700);
+  } else {
+    alpha = 0.0;
+  }
+
+  return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
+}
+
+/**
+ * Canvasni ota konteyner (parent) o‘lchamiga moslab qayta o‘lchaydi va
+ * Retina/DPR ekranlarda xira ko‘rinmasligi uchun devicePixelRatio‘ni
+ * hisobga oladi. `ctx.scale()` o‘rniga `ctx.setTransform()` ishlatiladi,
+ * shunda resize bir necha marta chaqirilganda (ekran aylantirilganda,
+ * oyna o‘lchami o‘zgarganda) masshtab hech qachon kumulyativ (jamlanib)
+ * oshib ketmaydi.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {number} [aspectRatio] - balandlik/kenglik nisbati (masalan 0.6).
+ *   Berilmasa, konteynerning haqiqiy balandligi ishlatiladi.
+ * @param {(width:number, height:number) => void} [onResize] - har bir
+ *   qayta o‘lchashdan keyin chaqiriladi (CSS piksellardagi yangi o‘lcham bilan).
+ * @returns {() => void} resize funksiyasining o‘zi (darhol chaqirish uchun)
+ */
+function setupResponsiveCanvas(canvas, aspectRatio, onResize) {
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    const parent = canvas.parentElement;
+    if (!parent) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssWidth = Math.max(1, Math.floor(parent.clientWidth));
+    const cssHeight = Math.max(1, Math.floor(
+      aspectRatio ? cssWidth * aspectRatio : (parent.clientHeight || cssWidth * 0.6)
+    ));
+
+    canvas.width = cssWidth * dpr;
+    canvas.height = cssHeight * dpr;
+    canvas.style.width = cssWidth + 'px';
+    canvas.style.height = cssHeight + 'px';
+
+    // Kumulyativ emas, mutlaq masshtab — har chaqiriqda avvalgisini
+    // qayta yozadi, shuning uchun bir necha marta resize chaqirilishi
+    // xavfsiz.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (typeof onResize === 'function') onResize(cssWidth, cssHeight);
+  }
+
+  resize();
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas.parentElement);
+  } else {
+    window.addEventListener('resize', resize);
+  }
+
+  return resize;
+}
+</script>
+<script>if (!window.__t) window.__t = function (s, p) { return p ? s.replace(/\{(\d+)\}/g, function (m, i) { return p[i]; }) : s; };
+/* O‘zbekcha son formati: o‘nli vergul va minus belgisi (−) */
+function uzFix(x, d) { var s = Number(x).toFixed(d); if (/^-0(\.0+)?$/.test(s)) s = s.slice(1); return s.replace('-', '\u2212').replace('.', (document.documentElement.lang || 'uz').slice(0, 2) === 'en' ? '.' : ','); }
+function uzTex(x, d) { var s = Number(x).toFixed(d); if (/^-0(\.0+)?$/.test(s)) s = s.slice(1); return s.replace('.', '{,}'); }
+function uzExp(x, d) { if (!isFinite(x)) return '\u221e'; if (x === 0) return '0'; var p = Number(x).toExponential(d).split('e'); var m = p[0].replace('-', '\u2212').replace('.', ','); var e = parseInt(p[1], 10); if (e === 0) return m; var sup = String(e).replace('-', '\u207b').replace(/\d/g, function (c) { return '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'[c]; }); return m + '\u00b710' + sup; }
+/**
+ * SIM-PENDULUM.JS - Nonlinear Damped Mathematical Pendulum with Phase Space & Energy Tracker
+ * Solves: d2theta/dt2 + gamma*dtheta/dt + (g/L)*sin(theta) = 0 using RK4 + Substepping
+ */
+
+class PendulumSimulation {
+  constructor(canvasId, phaseCanvasId) {
+    this.canvas = document.getElementById(canvasId);
+    this.phaseCanvas = document.getElementById(phaseCanvasId);
+    if (!this.canvas) return;
+    
+    this.ctx = this.canvas.getContext('2d');
+    this.phaseCtx = this.phaseCanvas ? this.phaseCanvas.getContext('2d') : null;
+    
+    // Physics Parameters
+    this.L = 2.0;       // Length (meters)
+    this.g = 9.81;      // Gravity (m/s^2)
+    this.gamma = 0.15;  // Damping coefficient (s^-1)
+    this.mass = 1.0;    // Mass (kg)
+    
+    // State: [theta (rad), omega (rad/s)]
+    this.theta = 45 * Math.PI / 180;
+    this.omega = 0.0;
+    this.time = 0;
+    
+    this.isRunning = true;
+    this.isDragging = false;
+    this.phaseHistory = [];
+    this.maxHistory = 400;
+    
+    this.initEvents();
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.loop = this.loop.bind(this);
+    requestAnimationFrame(this.loop);
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = (rect.width * dpr) || 600;
+    this.canvas.height = (rect.width * 0.6 * dpr) || 400;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (this.phaseCanvas) {
+      const phaseRect = this.phaseCanvas.parentElement.getBoundingClientRect();
+      const phaseWidth = phaseRect.width || 300;
+      this.phaseCanvas.width = phaseWidth * dpr;
+      this.phaseCanvas.height = 120 * dpr;
+      this.phaseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  initEvents() {
+    const getPos = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    };
+
+    const handleStart = (e) => {
+      const pos = getPos(e);
+      const w = this.canvas.width / window.devicePixelRatio;
+      const originX = w / 2;
+      const originY = 50;
+      const scale = (w * 0.35) / this.L;
+      const bobX = originX + this.L * scale * Math.sin(this.theta);
+      const bobY = originY + this.L * scale * Math.cos(this.theta);
+      
+      const dist = Math.hypot(pos.x - bobX, pos.y - bobY);
+      if (dist < 35) {
+        this.isDragging = true;
+        this.omega = 0;
+      }
+    };
+
+    const handleMove = (e) => {
+      if (!this.isDragging) return;
+      const pos = getPos(e);
+      const w = this.canvas.width / window.devicePixelRatio;
+      const originX = w / 2;
+      const originY = 50;
+      this.theta = Math.atan2(pos.x - originX, pos.y - originY);
+      this.omega = 0;
+    };
+
+    const handleEnd = () => { this.isDragging = false; };
+
+    this.canvas.addEventListener('mousedown', handleStart);
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleEnd);
+
+    this.canvas.addEventListener('touchstart', handleStart, { passive: true });
+    window.addEventListener('touchmove', handleMove, { passive: true });
+    window.addEventListener('touchend', handleEnd);
+  }
+
+  update(dt) {
+    if (this.isDragging || !this.isRunning) return;
+
+    // Substepping with RK4 for zero drift
+    runSubsteps((subDt) => {
+      const deriv = (t, state) => {
+        const th = state[0];
+        const om = state[1];
+        const dTheta = om;
+        const dOmega = -(this.g / this.L) * Math.sin(th) - this.gamma * om;
+        return [dTheta, dOmega];
+      };
+
+      const nextState = rk4Step([this.theta, this.omega], this.time, subDt, deriv);
+      this.theta = nextState[0];
+      this.omega = nextState[1];
+      this.time += subDt;
+    }, dt, 10);
+
+    // Track phase space trajectory
+    this.phaseHistory.push({ theta: this.theta, omega: this.omega });
+    if (this.phaseHistory.length > this.maxHistory) {
+      this.phaseHistory.shift();
+    }
+  }
+
+  render() {
+    const w = this.canvas.width / window.devicePixelRatio;
+    const h = this.canvas.height / window.devicePixelRatio;
+    const ctx = this.ctx;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const originX = w / 2;
+    const originY = 60;
+    const scale = (h * 0.65) / this.L;
+    const bobX = originX + this.L * scale * Math.sin(this.theta);
+    const bobY = originY + this.L * scale * Math.cos(this.theta);
+
+    // Ceiling / Pivot
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(originX - 60, originY);
+    ctx.lineTo(originX + 60, originY);
+    ctx.stroke();
+
+    // Pivot pin
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.arc(originX, originY, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dashed center reference line
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(originX, originY + this.L * scale + 30);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Angle Arc
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(originX, originY, 45, Math.PI / 2, Math.PI / 2 + this.theta, this.theta < 0);
+    ctx.stroke();
+
+    // Rod
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(bobX, bobY);
+    ctx.stroke();
+
+    // Force Vectors: Gravity (mg), Tension (T), Velocity (v)
+    const mgLen = 45;
+    const tLen = mgLen * Math.cos(this.theta) + (this.mass * this.L * this.omega * this.omega) * 5;
+    const vLen = this.L * this.omega * 8;
+
+    // Gravity vector (Down, Red)
+    ctx.strokeStyle = '#F43F5E';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bobX, bobY);
+    ctx.lineTo(bobX, bobY + mgLen);
+    ctx.stroke();
+
+    // Velocity vector (Tangent, Green)
+    ctx.strokeStyle = '#34D399';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bobX, bobY);
+    ctx.lineTo(bobX + vLen * Math.cos(this.theta), bobY - vLen * Math.sin(this.theta));
+    ctx.stroke();
+
+    // Bob
+    const bobGradient = ctx.createRadialGradient(bobX - 5, bobY - 5, 2, bobX, bobY, 20);
+    bobGradient.addColorStop(0, '#38BDF8');
+    bobGradient.addColorStop(1, '#0284C7');
+    ctx.fillStyle = bobGradient;
+    ctx.shadowColor = '#38BDF8';
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.arc(bobX, bobY, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Energies: E_k = 0.5*m*(L*omega)^2, E_p = m*g*L*(1-cos(theta))
+    const vLinear = this.L * this.omega;
+    const Ek = 0.5 * this.mass * vLinear * vLinear;
+    const Ep = this.mass * this.g * this.L * (1 - Math.cos(this.theta));
+    const Etot = Ek + Ep;
+
+    this.updateHUD(Ek, Ep, Etot);
+    this.renderPhaseSpace();
+  }
+
+  renderPhaseSpace() {
+    if (!this.phaseCtx) return;
+    const ctx = this.phaseCtx;
+    const w = this.phaseCanvas.width / window.devicePixelRatio;
+    const h = this.phaseCanvas.height / window.devicePixelRatio;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Axes
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.moveTo(w / 2, 0);
+    ctx.lineTo(w / 2, h);
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#64748B';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.fillText(__t("θ (rad)"), w - 40, h / 2 - 4);
+    ctx.fillText(__t("ω (rad/s)"), w / 2 + 4, 12);
+
+    // Phase Curve
+    if (this.phaseHistory.length > 1) {
+      const scaleTheta = w / (2.5 * Math.PI);
+      const scaleOmega = h / 12;
+
+      ctx.strokeStyle = '#818CF8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < this.phaseHistory.length; i++) {
+        const pt = this.phaseHistory[i];
+        const px = w / 2 + pt.theta * scaleTheta;
+        const py = h / 2 - pt.omega * scaleOmega;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current Point
+      const last = this.phaseHistory[this.phaseHistory.length - 1];
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.arc(w / 2 + last.theta * scaleTheta, h / 2 - last.omega * scaleOmega, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  updateHUD(Ek, Ep, Etot) {
+    const degEl = document.getElementById('pendulum-deg');
+    const omegaEl = document.getElementById('pendulum-omega');
+    const ekBar = document.getElementById('pendulum-bar-ek');
+    const epBar = document.getElementById('pendulum-bar-ep');
+    const etotEl = document.getElementById('pendulum-etot');
+
+    if (degEl) degEl.textContent = uzFix((this.theta * 180 / Math.PI), 1) + '°';
+    if (omegaEl) omegaEl.textContent = uzFix(this.omega, 2) + ' rad/s';
+    if (etotEl) etotEl.textContent = uzFix(Etot, 2) + ' J';
+
+    const maxE = Math.max(0.1, this.mass * this.g * this.L * 2);
+    if (ekBar) ekBar.style.width = Math.min(100, (Ek / maxE) * 100) + '%';
+    if (epBar) epBar.style.width = Math.min(100, (Ep / maxE) * 100) + '%';
+  }
+
+  loop(timestamp) {
+    this.update(0.016);
+    this.render();
+    requestAnimationFrame(this.loop);
+  }
+}
+</script>
+<script>/* O‘zbekcha son formati: o‘nli vergul va minus belgisi (−) */
+function uzFix(x, d) { var s = Number(x).toFixed(d); if (/^-0(\.0+)?$/.test(s)) s = s.slice(1); return s.replace('-', '\u2212').replace('.', (document.documentElement.lang || 'uz').slice(0, 2) === 'en' ? '.' : ','); }
+function uzTex(x, d) { var s = Number(x).toFixed(d); if (/^-0(\.0+)?$/.test(s)) s = s.slice(1); return s.replace('.', '{,}'); }
+function uzExp(x, d) { if (!isFinite(x)) return '\u221e'; if (x === 0) return '0'; var p = Number(x).toExponential(d).split('e'); var m = p[0].replace('-', '\u2212').replace('.', ','); var e = parseInt(p[1], 10); if (e === 0) return m; var sup = String(e).replace('-', '\u207b').replace(/\d/g, function (c) { return '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'[c]; }); return m + '\u00b710' + sup; }
+/**
+ * SIM-LORENTZ.JS - 3D Charged Particle Dynamics in (E, B) Fields with Boris Algorithm
+ */
+
+class LorentzSimulation {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+
+    // Physical Constants
+    this.q = 1.0;       // Charge (+1 e)
+    this.m = 1.0;       // Mass (u)
+    this.B = new Vec3(0, 0, 1.5);   // Magnetic Field (Tesla)
+    this.E = new Vec3(0, 0, 0);     // Electric Field (V/m)
+    
+    // Initial conditions
+    this.pos = new Vec3(0, 0, 0);
+    this.vel = new Vec3(3.0, 0.0, 1.2); // Tangential + parallel velocity
+    this.trail = [];
+    this.maxTrail = 600;
+
+    // 3D Camera Angles
+    this.rotX = 0.45;
+    this.rotY = -0.65;
+    this.zoom = 18;
+
+    this.isRunning = true;
+    this.initEvents();
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.loop = this.loop.bind(this);
+    requestAnimationFrame(this.loop);
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = (rect.width * dpr) || 600;
+    this.canvas.height = (rect.width * 0.6 * dpr) || 400;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  initEvents() {
+    let isDragging = false;
+    let lastX = 0, lastY = 0;
+
+    const onStart = (e) => {
+      isDragging = true;
+      lastX = e.touches ? e.touches[0].clientX : e.clientX;
+      lastY = e.touches ? e.touches[0].clientY : e.clientY;
+    };
+    const onMove = (e) => {
+      if (!isDragging) return;
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      this.rotY += (cx - lastX) * 0.01;
+      this.rotX += (cy - lastY) * 0.01;
+      lastX = cx; lastY = cy;
+    };
+    const onEnd = () => { isDragging = false; };
+
+    this.canvas.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+    this.canvas.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onEnd);
+  }
+
+  reset() {
+    this.pos.set(0, 0, 0);
+    this.vel.set(3.0, 0.0, 1.2);
+    this.trail = [];
+  }
+
+  update(dt) {
+    if (!this.isRunning) return;
+
+    runSubsteps((subDt) => {
+      const res = borisPusher(this.pos, this.vel, this.q, this.m, this.E, this.B, subDt);
+      this.pos = res.pos;
+      this.vel = res.vel;
+    }, dt, 12);
+
+    this.trail.push(this.pos.clone());
+    if (this.trail.length > this.maxTrail) this.trail.shift();
+
+    // Reset if it flies too far away
+    if (this.pos.z > 25 || this.pos.mag() > 30) {
+      this.reset();
+    }
+  }
+
+  project(p3d, w, h) {
+    // Rotation Y then X
+    const cosY = Math.cos(this.rotY), sinY = Math.sin(this.rotY);
+    const cosX = Math.cos(this.rotX), sinX = Math.sin(this.rotX);
+
+    const x1 = p3d.x * cosY - p3d.z * sinY;
+    const z1 = p3d.x * sinY + p3d.z * cosY;
+
+    const y2 = p3d.y * cosX - z1 * sinX;
+    const z2 = p3d.y * sinX + z1 * cosX;
+
+    const focal = 400;
+    const depth = z2 + 25;
+    const scale = (focal / (depth > 1 ? depth : 1)) * (this.zoom / 15);
+
+    return {
+      x: w / 2 + x1 * scale * 1.8,
+      y: h / 2 - y2 * scale * 1.8,
+      z: z2
+    };
+  }
+
+  render() {
+    const w = this.canvas.width / window.devicePixelRatio;
+    const h = this.canvas.height / window.devicePixelRatio;
+    const ctx = this.ctx;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw 3D Grid / B-Field Lines
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+    ctx.lineWidth = 1;
+    for (let x = -8; x <= 8; x += 4) {
+      for (let y = -8; y <= 8; y += 4) {
+        const p1 = this.project(new Vec3(x, y, -10), w, h);
+        const p2 = this.project(new Vec3(x, y, 15), w, h);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+    }
+
+    // Trajectory
+    if (this.trail.length > 1) {
+      for (let i = 1; i < this.trail.length; i++) {
+        const pPrev = this.project(this.trail[i - 1], w, h);
+        const pCurr = this.project(this.trail[i], w, h);
+        const alpha = (i / this.trail.length);
+
+        ctx.strokeStyle = `rgba(129, 140, 248, ${alpha})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pPrev.x, pPrev.y);
+        ctx.lineTo(pCurr.x, pCurr.y);
+        ctx.stroke();
+      }
+    }
+
+    // Particle
+    const pCurrent = this.project(this.pos, w, h);
+    ctx.fillStyle = '#38BDF8';
+    ctx.shadowColor = '#38BDF8';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(pCurrent.x, pCurrent.y, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Telemetry Calculations
+    const vPerp = Math.hypot(this.vel.x, this.vel.y);
+    const Bmag = this.B.mag();
+    const rLarmor = Bmag > 1e-4 ? (this.m * vPerp) / (Math.abs(this.q) * Bmag) : 0;
+    const omegaC = Bmag > 1e-4 ? (Math.abs(this.q) * Bmag) / this.m : 0;
+
+    const rEl = document.getElementById('lorentz-radius');
+    const wEl = document.getElementById('lorentz-omega');
+    if (rEl) rEl.textContent = uzFix(rLarmor, 2) + ' m';
+    if (wEl) wEl.textContent = uzFix(omegaC, 2) + ' rad/s';
+  }
+
+  loop() {
+    this.update(0.016);
+    this.render();
+    requestAnimationFrame(this.loop);
+  }
+}
+</script>
+<script>/**
+ * SIM-DOPPLER.JS - Acoustic Doppler Effect & Supersonic Mach Cone
+ */
+
+class DopplerSimulation {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+
+    this.mach = 0.7;        // Mach number (v_source / v_sound)
+    this.vSound = 80;       // Sound speed (px/s)
+    this.sourceX = 50;
+    this.wavefronts = [];
+    this.emitTimer = 0;
+    this.emitInterval = 0.25;
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.loop = this.loop.bind(this);
+    requestAnimationFrame(this.loop);
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = (rect.width * dpr) || 600;
+    this.canvas.height = (rect.width * 0.45 * dpr) || 300;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  update(dt) {
+    const w = this.canvas.width / window.devicePixelRatio;
+    const vSource = this.mach * this.vSound;
+    this.sourceX += vSource * dt;
+
+    if (this.sourceX > w + 50) this.sourceX = -30;
+
+    this.emitTimer += dt;
+    if (this.emitTimer >= this.emitInterval) {
+      this.wavefronts.push({ x: this.sourceX, r: 0 });
+      this.emitTimer = 0;
+    }
+
+    // Expand wave fronts
+    for (let wf of this.wavefronts) {
+      wf.r += this.vSound * dt;
+    }
+    this.wavefronts = this.wavefronts.filter(wf => wf.r < w * 1.2);
+  }
+
+  render() {
+    const w = this.canvas.width / window.devicePixelRatio;
+    const h = this.canvas.height / window.devicePixelRatio;
+    const ctx = this.ctx;
+
+    ctx.clearRect(0, 0, w, h);
+    const centerY = h / 2;
+
+    // Draw Wavefront circles
+    for (let wf of this.wavefronts) {
+      const alpha = Math.max(0.05, 1.0 - wf.r / (w * 0.8));
+      ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(wf.x, centerY, wf.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Supersonic Mach Cone Envelope
+    if (this.mach > 1.0) {
+      const mu = Math.asin(1.0 / this.mach); // Mach angle
+      ctx.strokeStyle = '#F43F5E';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(this.sourceX, centerY);
+      ctx.lineTo(this.sourceX - 350 * Math.cos(mu), centerY - 350 * Math.sin(mu));
+      ctx.moveTo(this.sourceX, centerY);
+      ctx.lineTo(this.sourceX - 350 * Math.cos(mu), centerY + 350 * Math.sin(mu));
+      ctx.stroke();
+    }
+
+    // Source Jet
+    ctx.fillStyle = '#FBBF24';
+    ctx.shadowColor = '#FBBF24';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(this.sourceX, centerY, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  loop() {
+    this.update(0.016);
+    this.render();
+    requestAnimationFrame(this.loop);
+  }
+}
+</script>
+<script>/**
+ * SIM-OPTICS.JS - Young’s Double Slit Wave Interference & Single Slit Diffraction Envelope
+ */
+
+class OpticsSimulation {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+
+    this.wavelength = 532; // nm (Green Laser)
+    this.slitDist = 0.25;  // mm (d)
+    this.slitWidth = 0.04; // mm (a)
+    this.screenDist = 1.0; // m (L)
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.render();
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = (rect.width * dpr) || 600;
+    this.canvas.height = (rect.width * 0.45 * dpr) || 300;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.render();
+  }
+
+  render() {
+    if (!this.ctx) return;
+    const w = this.canvas.width / window.devicePixelRatio;
+    const h = this.canvas.height / window.devicePixelRatio;
+    const ctx = this.ctx;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const lambda = this.wavelength * 1e-9;
+    const d = this.slitDist * 1e-3;
+    const a = this.slitWidth * 1e-3;
+    const L = this.screenDist;
+
+    const baseColor = wavelengthToRGB(this.wavelength);
+
+    // 1. Fringe intensity pattern on upper band
+    const fringeHeight = 60;
+    const screenY = 20;
+
+    for (let x = 0; x < w; x++) {
+      const yPos = (x - w / 2) * 0.0001; // screen coordinate
+      const theta = Math.atan2(yPos, L);
+
+      const beta = (Math.PI * d * Math.sin(theta)) / lambda;
+      const alpha = (Math.PI * a * Math.sin(theta)) / lambda;
+
+      const interference = Math.cos(beta) ** 2;
+      const diffraction = alpha === 0 ? 1 : (Math.sin(alpha) / alpha) ** 2;
+      const intensity = interference * diffraction;
+
+      ctx.fillStyle = baseColor;
+      ctx.globalAlpha = intensity;
+      ctx.fillRect(x, screenY, 1, fringeHeight);
+    }
+    ctx.globalAlpha = 1.0;
+
+    // 2. Intensity Curve Plot on lower half
+    const curveY = h - 20;
+    const curveH = h * 0.45;
+
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x < w; x++) {
+      const yPos = (x - w / 2) * 0.0001;
+      const theta = Math.atan2(yPos, L);
+      const beta = (Math.PI * d * Math.sin(theta)) / lambda;
+      const alpha = (Math.PI * a * Math.sin(theta)) / lambda;
+      const intensity = (Math.cos(beta) ** 2) * (alpha === 0 ? 1 : (Math.sin(alpha) / alpha) ** 2);
+
+      const py = curveY - intensity * curveH;
+      if (x === 0) ctx.moveTo(x, py);
+      else ctx.lineTo(x, py);
+    }
+    ctx.stroke();
+  }
+}
+</script>
+<script>(function(){
+function $(id){return document.getElementById(id)}
+function bind(id,fn){var el=$(id);if(el)el.addEventListener('input',function(e){fn(parseFloat(e.target.value))})}
+var pSim=new PendulumSimulation('pendulum-canvas','pendulum-phase-canvas');
+var lSim=new LorentzSimulation('lorentz-canvas');
+var dSim=new DopplerSimulation('doppler-canvas');
+var oSim=new OpticsSimulation('optics-canvas');
+bind('slider-pendulum-l',function(v){pSim.L=v;$('val-pendulum-l').textContent=uzFix(v,1)+' m'});
+bind('slider-pendulum-gamma',function(v){pSim.gamma=v;$('val-pendulum-gamma').textContent=uzFix(v,2)});
+bind('slider-pendulum-g',function(v){pSim.g=v;$('val-pendulum-g').textContent=uzFix(v,2)+' m/s²'});
+$('btn-pendulum-reset').onclick=function(){pSim.theta=45*Math.PI/180;pSim.omega=0;pSim.phaseHistory=[]};
+bind('slider-lorentz-b',function(v){lSim.B.z=v;$('val-lorentz-b').textContent=uzFix(v,1)+' Tl'});
+bind('slider-lorentz-vperp',function(v){lSim.vel.x=v;$('val-lorentz-vperp').textContent=uzFix(v,1)+' m/s'});
+bind('slider-lorentz-vpar',function(v){lSim.vel.z=v;$('val-lorentz-vpar').textContent=uzFix(v,1)+' m/s'});
+$('btn-lorentz-reset').onclick=function(){lSim.reset()};
+bind('slider-doppler-mach',function(v){dSim.mach=v;$('val-doppler-mach').textContent=uzFix(v,2)});
+bind('slider-optics-wl',function(v){oSim.wavelength=v;$('val-optics-wl').textContent=v+' nm';oSim.render()});
+bind('slider-optics-d',function(v){oSim.slitDist=v;$('val-optics-d').textContent=uzFix(v,2)+' mm';oSim.render()});
+
+/* Ovozli namoyish */
+var running=null;
+function speak(text){return new Promise(function(res){
+  var ms=Math.max(3500,text.length*70);
+  if(!('speechSynthesis' in window)){setTimeout(res,ms);return}
+  var u=new SpeechSynthesisUtterance(text);var vs=speechSynthesis.getVoices();
+  var v=vs.find(function(x){return /^uz/i.test(x.lang)})||vs.find(function(x){return /^(tr|ru)/i.test(x.lang)});
+  u.lang=v?v.lang:'uz-UZ';if(v)u.voice=v;u.rate=1;
+  var done=false,t=setTimeout(fin,ms+4000);function fin(){if(done)return;done=true;clearTimeout(t);res()}
+  u.onend=fin;u.onerror=function(){setTimeout(fin,ms)};speechSynthesis.speak(u)})}
+function stop(){if(running){running.stop=true;running.btn.classList.remove('on');running.cap.textContent='';running=null}
+  if('speechSynthesis' in window)speechSynthesis.cancel()}
+document.querySelectorAll('.voice-btn').forEach(function(btn){
+  btn.addEventListener('click',async function(){
+    var was=running&&running.btn===btn;stop();if(was)return;
+    var wrap=btn.closest('.sim-wrap'),cap=wrap.querySelector('.tour-cap'),steps=wrap.querySelectorAll('#'+btn.dataset.tour+' li');
+    var me={btn:btn,cap:cap,stop:false};running=me;btn.classList.add('on');
+    for(var i=0;i<steps.length&&!me.stop;i++){
+      var set={};try{set=JSON.parse(steps[i].dataset.set||'{}')}catch(e){}
+      Object.keys(set).forEach(function(k){var s=wrap.querySelector('input[data-k="'+k+'"]');if(s){s.value=set[k];s.dispatchEvent(new Event('input'))}});
+      cap.textContent=steps[i].textContent;await speak(steps[i].textContent);
+    }
+    if(running===me)stop();
+  });
+});
+
+/* Promptni nusxalash */
+document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){
+  var t=b.closest('.pr').querySelector('.prt').textContent;
+  function ok(){b.textContent='✓ Nusxalandi';b.classList.add('ok');setTimeout(function(){b.textContent='Nusxalash';b.classList.remove('ok')},1800)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
+  function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}
+}});
+
+/* Ball kalkulyatori */
+var ids=['calc-k1','calc-k2','calc-k3','calc-k4','calc-k5'];
+function calc(){var s=0;ids.forEach(function(k){var el=$(k),v=parseFloat(el.value)||0;v=Math.max(0,Math.min(+el.max,v));s+=v});$('calc-total').textContent=uzFix(s,0)+' / 100'}
+ids.forEach(function(k){$(k).addEventListener('input',calc)});calc();
+})();
+</script>
+</body>
+</html>
